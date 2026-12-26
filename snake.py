@@ -5,25 +5,20 @@ import turtle as trtl
 
 import pygame
 
-# Initialize Pygame
 pygame.init()
 
-# Constants
 width, height = 600, 400
 gridSize = 20
 fps = 10
 
-# Colors
 white = 255, 255, 255
 red = 255, 0, 0
 green = 0, 255, 0
 black = 0, 0, 0
 
 leaderboardFileName = "leaderboard.txt"
-# getting player name
 playerName = input("Please enter your name:")
 
-# setting up the font and the turtle that will write the leaderboard
 fontSetup = "Arial", 20, "normal"
 lbWriterSize = 100
 lbWriterColor = "pink"
@@ -34,18 +29,14 @@ lbWriter.shape(lbWriterShape)
 lbWriter.shapesize(lbWriterSize)
 lbWriter.fillcolor(lbWriterColor)
 
-# setting up the score system
 score = 0
 printScore = "Score:" + str(score)
 
-# Create the game window
 screen = pygame.display.set_mode((width, height))
 pygame.display.set_caption("Snake Game")
 
-# Clock to control the frame rate
 clock = pygame.time.Clock()
 
-# Snake variables
 snakeSize = 20
 snakeSpeed = gridSize
 snake = [(100, 100), (90, 100), (80, 100)]
@@ -58,7 +49,6 @@ numFood = int(
 )
 
 
-# Function to create food objects
 def createFood(num):
     return [
         (random.randrange(0, width, gridSize), random.randrange(0, height, gridSize))
@@ -66,11 +56,9 @@ def createFood(num):
     ]
 
 
-# Initialize food
 food = createFood(numFood)
 
 
-# gets the names of the leaderboard
 def getNames(fileName):
     with open(fileName, "r") as leaderboardFile:
         names = [line.split(",")[0] for line in leaderboardFile]
@@ -78,7 +66,6 @@ def getNames(fileName):
     return names
 
 
-# gets the scores of each leaderboard position
 def getScores(fileName):
     with open(fileName, "r") as leaderboardFile:
         scores = [int(line.split(",")[1]) for line in leaderboardFile]
@@ -86,7 +73,6 @@ def getScores(fileName):
     return scores
 
 
-# updates the leaderboard by finding the correct position then adding the player name and score
 def updateLeaderboard(fileName, leaderNames, leaderScores, playerName, playerScore):
     for index, score in enumerate(leaderScores):
         if playerScore >= score:
@@ -106,7 +92,6 @@ def updateLeaderboard(fileName, leaderNames, leaderScores, playerName, playerSco
             leaderboardFile.write(f"{name},{score}\n")
 
 
-# writes leaderboard and then says if you made the leaderboard or not
 def drawLeaderboard(
     highScorer, leaderNames, leaderScores, leaderboardWriter, playerScore
 ):
@@ -153,7 +138,6 @@ def manageLeaderboard():
         drawLeaderboard(False, leaderNamesList, leaderScoresList, lbWriter, score)
 
 
-# Main game loop
 running = True
 while running:
     for event in pygame.event.get():
@@ -167,14 +151,12 @@ while running:
             if event.key == pygame.K_RIGHT and snakeDirection != (-1, 0):
                 snakeDirection = (1, 0)
 
-    # Move the snake
     newHead = (
         (snake[0][0] + snakeDirection[0] * snakeSpeed) % width,
         (snake[0][1] + snakeDirection[1] * snakeSpeed) % height,
     )
     snake.insert(0, newHead)
 
-    # Check for collisions with food
     if newHead in food:
         food.remove(newHead)
         food.append(
@@ -188,13 +170,11 @@ while running:
     else:
         snake.pop()
 
-    # Check for collisions with the snake's body
     if newHead in snake[1:]:
         print("Game Over")
         running = False
         time.sleep(5)
 
-    # Draw background and score
     if running:
         font = pygame.font.Font("freesansbold.ttf", 32)
         text = font.render(str(printScore), 1, black)
@@ -226,18 +206,14 @@ while running:
                     pygame.quit()
                     sys.exit()
 
-    # Draw food
     for f in food:
         pygame.draw.rect(screen, red, (f[0], f[1], gridSize, gridSize))
 
-    # Draw snake
     for segment in snake:
         pygame.draw.rect(screen, green, (segment[0], segment[1], snakeSize, snakeSize))
 
-    # Update the display
     pygame.display.flip()
 
-    # Cap the frame rate
     clock.tick(fps)
 
 wn = trtl.Screen()
